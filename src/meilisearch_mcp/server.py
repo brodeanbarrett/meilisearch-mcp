@@ -167,6 +167,23 @@ class MeilisearchMCPServer:
                     },
                 ),
                 types.Tool(
+                    name="get-document",
+                    description="Get a single document by ID from an index",
+                    inputSchema={
+                        "type": "object",
+                        "properties": {
+                            "indexUid": {"type": "string"},
+                            "documentId": {"type": "string"},
+                            "fields": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                            },
+                        },
+                        "required": ["indexUid", "documentId"],
+                        "additionalProperties": False,
+                    },
+                ),
+                types.Tool(
                     name="add-documents",
                     description="Add documents to an index",
                     inputSchema={
@@ -531,6 +548,22 @@ class MeilisearchMCPServer:
                         )
                     ]
 
+                elif name == "get-document":
+                    document = self.meili_client.client.index(
+                        arguments["indexUid"]
+                    ).get_document(
+                        arguments["documentId"],
+                        arguments.get("fields"),
+                    )
+                    formatted_json = json.dumps(
+                        document, indent=2, default=json_serializer
+                    )
+                    return [
+                        types.TextContent(
+                            type="text",
+                            text=f"Document:\n{formatted_json}",
+                        )
+                    ]
                 elif name == "add-documents":
                     result = self.meili_client.documents.add_documents(
                         arguments["indexUid"],
