@@ -232,7 +232,7 @@ class TestMCPToolDiscovery:
         tools = await simulate_list_tools(mcp_server)
         tool_names = [tool.name for tool in tools]
 
-        # Complete list of expected tools (26 total - includes 4 new chat tools)
+        # Complete list of expected tools (27 total - includes 4 new chat tools and summary)
         expected_tools = [
             "get-connection-settings",
             "update-connection-settings",
@@ -247,6 +247,7 @@ class TestMCPToolDiscovery:
             "get-settings",
             "update-settings",
             "search",
+            "summary",
             "get-task",
             "get-tasks",
             "cancel-tasks",
