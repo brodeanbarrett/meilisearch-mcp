@@ -250,6 +250,26 @@ class MeilisearchMCPServer:
                     },
                 ),
                 types.Tool(
+                    name="summary",
+                    description="Search through Meilisearch indices and return only title and summary fields from each hit. If indexUid is not provided, it will search across all indices.",
+                    inputSchema={
+                        "type": "object",
+                        "properties": {
+                            "query": {"type": "string"},
+                            "indexUid": {"type": "string"},
+                            "limit": {"type": "integer"},
+                            "offset": {"type": "integer"},
+                            "filter": {"type": "string"},
+                            "sort": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                            },
+                        },
+                        "required": ["query"],
+                        "additionalProperties": False,
+                    },
+                ),
+                types.Tool(
                     name="get-task",
                     description="Get information about a specific task",
                     inputSchema={
@@ -635,6 +655,47 @@ class MeilisearchMCPServer:
                         types.TextContent(
                             type="text",
                             text=f"Search results for '{arguments['query']}':\n{formatted_results}",
+                        )
+                    ]
+
+                elif name == "summary":
+                    search_results = self.meili_client.search(
+                        query=arguments["query"],
+                        index_uid=arguments.get("indexUid"),
+                        limit=arguments.get("limit"),
+                        offset=arguments.get("offset"),
+                        filter=arguments.get("filter"),
+                        sort=arguments.get("sort"),
+                    )
+
+                    # Transform hits to only include title and summary fields
+                    hits = search_results.get("hits", [])
+                    summary_hits = []
+                    for hit in hits:
+                        summary_hit = {}
+                        if "title" in hit:
+                            summary_hit["title"] = hit["title"]
+                        if "summary" in hit:
+                            summary_hit["summary"] = hit["summary"]
+                        summary_hits.append(summary_hit)
+
+                    # Preserve other search metadata
+                    filtered_results = {
+                        "query": search_results.get("query"),
+                        "processingTimeMs": search_results.get("processingTimeMs"),
+                        "limit": search_results.get("limit"),
+                        "offset": search_results.get("offset"),
+                        "estimatedTotalHits": search_results.get("estimatedTotalHits"),
+                        "hits": summary_hits,
+                    }
+
+                    formatted_results = json.dumps(
+                        filtered_results, indent=2, default=json_serializer
+                    )
+                    return [
+                        types.TextContent(
+                            type="text",
+                            text=f"Summary search results for '{arguments['query']}':\n{formatted_results}",
                         )
                     ]
 
