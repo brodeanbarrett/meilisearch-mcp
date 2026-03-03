@@ -233,10 +233,6 @@ class TestMCPToolDiscovery:
         tool_names = [tool.name for tool in tools]
 
         # Complete list of expected tools (28 total - includes 4 new chat tools, summary, and get-document)
-        # Complete list of expected tools (27 total - includes 4 new chat tools)
-=======
-        # Complete list of expected tools (27 total - includes 4 new chat tools and summary)
->>>>>>> feature/add-summary-tool
         expected_tools = [
             "get-connection-settings",
             "update-connection-settings",
